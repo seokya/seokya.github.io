@@ -213,15 +213,103 @@ function morePage(){
   q.oninput = () => { const s = q.value.trim(); document.getElementById('gl').innerHTML = s ? IDX.filter(p => (p.t+' '+p.x).includes(s)).slice(0, 90).map(card).join('') : ''; };
 }
 
-function guidePage(){
-  $main.innerHTML = `<div class="wrap"><div class="page-h"><div class="crumb"><a href="#/">홈</a></div><h1>AI 문학 안내사</h1><p>준비 중입니다.</p></div>
-    <div class="author"><div class="box" style="background:var(--card);border:1px solid var(--line);padding:22px;border-radius:6px">
-      <h3>이렇게 만들 예정입니다</h3>
-      <p>공개를 승인한 작품과 저서 자료만 모아 Google NotebookLM에 올리고, 이곳에서 그 링크로 연결합니다. AI 안내사는 석야 본인이 아니며, 자료에 근거해 작품과 출처를 안내합니다. 자료에서 확인되지 않는 내용은 "현재 등록된 자료에서는 확인되지 않습니다"라고 답합니다.</p></div>
-      <div><h3>이런 질문을 할 수 있게 됩니다</h3><ul>
-        <li>어머니를 주제로 한 시조와 수록 지면을 알려줘</li><li>「탑」은 어떤 시조이고 노래로도 있나요?</li>
-        <li>『시조는 역사를 말한다』는 어떤 책인가요?</li><li>석야가 쓴 고시조 해설 중 황진이 작품은?</li></ul>
-        <p class="note">AI 버튼을 누르면 외부 서비스(NotebookLM)로 이동한다는 것을 분명히 표시합니다.</p></div></div></div>`;
+function guidePage(params = {}){
+  const EX = ['어머니를 노래한 시조', '추사 김정희에 관한 글', '고향 서천 이야기', '석야는 어떤 분인가요?', '『시조는 역사를 말한다』는 어떤 책?', '황진이 시조 해설', '손녀 이야기', '최근에 쓴 시조', '2015년에 쓴 수필', '오늘의 시조 하나 추천해줘', '노래로 만든 작품', '소나무'];
+  $main.innerHTML = `<div class="wrap guide">
+    <div class="page-h"><div class="crumb"><a href="#/">홈</a></div><h1>AI 안내사</h1>
+      <p>석야가 블로그에 남긴 글 ${IDX.length.toLocaleString()}편에서 질문에 맞는 작품과 구절을 찾아 안내해 드립니다.</p></div>
+    <div class="g-notice">※ AI 안내사의 답변은 한계가 있을 수 있습니다. 등록된 자료에서 찾은 글과 구절을 보여드리는 방식이라 질문을 다르게 이해할 수 있으니, 정확한 내용은 원문에서 확인해 주세요. AI 안내사는 석야 본인이 아닙니다.</div>
+    <div class="g-log" id="glog">
+      <div class="g-a g-hello"><b>안녕하세요, 석야문학관 안내사입니다.</b>
+        <p>작품 제목이나 궁금한 낱말을 넣어 물어봐 주세요. 시조·시서화·산문·연구 글과 책, 노래·영상까지 함께 찾아 드려요.</p>
+        <div class="g-ex">${EX.map(e => `<button type="button" class="g-chip" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
+    </div>
+    <form class="g-form" id="gform" autocomplete="off">
+      <input id="gin" type="search" enterkeyhint="search" placeholder="예: 어머니를 노래한 시조 있어요?" aria-label="안내사에게 질문">
+      <button class="btn" type="submit">묻기</button>
+    </form>
+    <div class="g-load" id="gload"></div>
+  </div>`;
+  const $log = document.getElementById('glog'), $in = document.getElementById('gin'), $load = document.getElementById('gload');
+  const ready = guideLoad(n => { $load.textContent = n < 1 ? `자료를 펼치는 중… ${Math.round(n*100)}% (처음 한 번만)` : ''; });
+  async function askQ(q){
+    q = (q || '').trim(); if (!q) return;
+    $in.value = '';
+    const qd = document.createElement('div'); qd.className = 'g-q'; qd.textContent = q; $log.appendChild(qd);
+    const ad = document.createElement('div'); ad.className = 'g-a'; ad.innerHTML = '<p class="muted">자료를 살펴보는 중…</p>'; $log.appendChild(ad);
+    ad.scrollIntoView({block:'start', behavior:'smooth'});
+    let eng; try { eng = await ready; } catch(e) { ad.innerHTML = '<p>자료를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>'; return; }
+    await new Promise(r => setTimeout(r, 30));
+    let res; try { res = eng.ask(q); } catch(e) { console.error(e); ad.innerHTML = '<p>질문을 처리하지 못했습니다. 다른 말로 물어봐 주세요.</p>'; return; }
+    renderAnswer(ad, res, q, askQ);
+    qd.scrollIntoView({block:'start', behavior:'smooth'});
+  }
+  document.getElementById('gform').onsubmit = e => { e.preventDefault(); askQ($in.value); };
+  $log.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { e.preventDefault(); askQ(b.dataset.q); } });
+  if (params.q) askQ(params.q);
+}
+
+let guideEngine = null;
+function guideLoad(onProg){
+  if (guideEngine) { onProg(1); return Promise.resolve(guideEngine); }
+  const keys = [...new Set(IDX.map(p => `${p.h}_${p.k}`))];
+  let done = 0; onProg(0);
+  return Promise.all(keys.map(k => loadChunk(k).then(v => { done++; onProg(done / keys.length); return v; }))).then(() => {
+    const T = window.SEOKYA_TEXT, KEY = {}; for (const p of IDX) KEY[p.id] = `${p.h}_${p.k}`;
+    guideEngine = SeokyaGuide.createEngine(IDX, M, id => { const c = T[KEY[id]]; return c && c[id] ? c[id].text : ''; });
+    onProg(1); return guideEngine;
+  });
+}
+
+function gMark(s, forms){
+  let h = esc(s);
+  const fs = [...new Set((forms || []).filter(f => f && f.length > 1))].sort((a, b) => b.length - a.length).map(f => esc(f).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (fs.length) h = h.replace(new RegExp('(' + fs.join('|') + ')', 'g'), '<mark>$1</mark>');
+  return h;
+}
+
+function renderAnswer(ad, res, q, askQ){
+  const HN = SeokyaGuide.HALL_NAME;
+  const st = { n: 6, hall: '' };
+  const cardsHtml = res.cards.map(c => {
+    if (c.type === 'bio') { const a = c.author; return `<div class="g-card g-bio"><h4>${esc(a.name)} <span class="muted">${esc(a.hanja || '')}</span></h4><p>${esc(a.bio)}</p>
+      <p class="note">출처: ${esc(a.bio_source?.title || '')}${a.bio_source?.blog ? ` · <a href="#/work/${a.bio_source.blog}">블로그 게시글</a>` : ''}</p>
+      <p><a class="btn ghost" href="#/author">작가 소개 페이지</a> <a class="btn ghost" href="#/hall/about">석야를 말하다</a></p></div>`; }
+    if (c.type === 'books') return `<div class="g-card"><h4>관련 책</h4><div class="g-books">${c.items.map(b => `<a class="g-book" href="#/work/${b.id}">${b.i ? `<span class="cv" style="background-image:url('${img(b.i)}')"></span>` : ''}<span>${esc(b.t)}</span></a>`).join('')}</div>${c.all ? '<p><a href="#/books">저서관 전체 보기</a></p>' : ''}</div>`;
+    if (c.type === 'videos') return `<div class="g-card"><h4>노래·영상</h4><div class="vids">${c.items.map(v => v.type === 'audio' ? audioCard(v) : vidCard(v)).join('')}</div><p><a href="#/media">노래·영상관 전체 보기</a></p></div>`;
+    return '';
+  }).join('');
+  function list(){
+    const arr = st.hall ? res.results.filter(r => r.p.h === st.hall) : res.results;
+    const sn = p => res.snip ? res.snip(p) : guideEngine.snippet(p, [], p.h);
+    const items = arr.slice(0, st.n).map(r => {
+      const p = r.p, s = sn(p), full = res.mode === 'pick' && r === res.results[0];
+      let lines = s.lines;
+      if (full) { const t = guideEngine.snippet(p, [], p.h, 18); lines = t.lines; }
+      return `<div class="g-res${r.exact ? ' exact' : ''}">
+        <a class="g-t" href="#/work/${p.id}">${esc(p.t)}</a>
+        <div class="meta">${esc(HN[p.h] || p.h)} · ${esc(p.c)} · ${fmtDate(p.d)} · <a href="${BLOG}${p.id}" target="_blank" rel="noopener">블로그 원문</a></div>
+        ${lines.length ? `<div class="g-snip${['sijo','seohwa'].includes(p.h) ? ' poem' : ''}">${lines.map(l => gMark(l, s.forms)).join('<br>')}</div>` : ''}
+        ${full ? `<p><a class="btn" href="#/work/${p.id}">전문 읽기</a></p>` : ''}</div>`;
+    }).join('');
+    const more = arr.length > st.n ? `<button type="button" class="btn ghost g-more">${Math.min(6, arr.length - st.n)}편 더 보기 (남은 ${(arr.length - st.n).toLocaleString()}편)</button>` : '';
+    return items + more;
+  }
+  const cardsTop = res.intent.bio || res.intent.media || res.intent.books || !res.results.length;
+  const hb = Object.entries(res.byHall || {}).sort((a, b) => b[1] - a[1]);
+  const chips = hb.length > 1 ? `<div class="g-chips"><button type="button" class="g-chip on" data-h="">전체 ${res.results.length.toLocaleString()}</button>${hb.map(([h, n]) => `<button type="button" class="g-chip" data-h="${h}">${esc(HN[h] || h)} ${n}</button>`).join('')}</div>` : '';
+  const heads = (res.groups || []).map(g => g.head);
+  const follow = heads.length ? [heads.join(' ') + ' 시조', heads.join(' ') + ' 그림', heads.join(' ') + ' 최근 글', heads.join(' ') + ' 처음 쓴 글'].filter(x => x.trim() !== q.trim()) : [];
+  ad.innerHTML = `${res.headline ? `<p class="g-head">${esc(res.headline)}</p>` : ''}${res.sub.map(s => `<p class="g-sub">${esc(s)}</p>`).join('')}
+    ${cardsTop ? cardsHtml : ''}${res.results.length ? chips + `<div class="g-list">${list()}</div>` : ''}${cardsTop ? '' : (cardsHtml ? `<p class="g-sub" style="margin-top:14px">함께 볼 만한 자료</p>` + cardsHtml : '')}
+    ${!res.results.length && !res.cards.length ? `<div class="g-ex">${['어머니', '고향', '추사', '시조 하나 추천해줘'].map(e => `<button type="button" class="g-chip" data-q="${e}">${e}</button>`).join('')}</div>` : ''}
+    ${follow.length && res.results.length ? `<div class="g-follow"><span class="muted">이어서 물어보기</span>${follow.map(f => `<button type="button" class="g-chip" data-q="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}
+    <p class="g-disc">※ AI 안내사의 답변은 한계가 있을 수 있습니다. 정확한 내용은 원문에서 확인해 주세요.</p>`;
+  const $l = ad.querySelector('.g-list');
+  ad.addEventListener('click', e => {
+    const m = e.target.closest('.g-more'); if (m) { st.n += 6; $l.innerHTML = list(); return; }
+    const c = e.target.closest('[data-h]'); if (c) { st.hall = c.dataset.h; st.n = 6; ad.querySelectorAll('[data-h]').forEach(x => x.classList.toggle('on', x === c)); $l.innerHTML = list(); }
+  });
 }
 function notFound(){ $main.innerHTML = `<div class="wrap loading">찾는 페이지가 없습니다. <a href="#/">홈으로</a></div>`; }
 
@@ -238,7 +326,7 @@ function route(){
   else if (seg[0] === 'books') booksPage();
   else if (seg[0] === 'media') mediaPage();
   else if (seg[0] === 'more') morePage();
-  else if (seg[0] === 'guide') guidePage();
+  else if (seg[0] === 'guide') guidePage(params);
   else notFound();
   if (seg[0] !== 'work') window.scrollTo(0, 0);
 }

@@ -151,3 +151,49 @@ body{background-color:#f6f3ec}
   .hero-calli img{width:100%}
   .hero h1{font-size:2.3rem}
 }
+
+/* ===== SIDE INK: 양옆 여백 은은한 수묵화 (2026-12-10 선택) ===== */
+@media (min-width:1300px){
+body::before,body::after{content:'';position:fixed;top:0;bottom:0;width:calc((100vw - 1180px)/2 + 40px);pointer-events:none;z-index:-1;background-repeat:no-repeat;filter:grayscale(1);mix-blend-mode:multiply}
+body::before{left:0;background-image:url(assets/art/art02_pine_grove.jpg);background-size:auto 115%;background-position:30% 40%;opacity:0.22;-webkit-mask-image:linear-gradient(90deg,#000 20%,transparent 100%);mask-image:linear-gradient(90deg,#000 20%,transparent 100%)}
+body::after{right:0;background-image:url(assets/art/art01_pine_river.jpg);background-size:auto 110%;background-position:70% 60%;opacity:0.22;-webkit-mask-image:linear-gradient(270deg,#000 20%,transparent 100%);mask-image:linear-gradient(270deg,#000 20%,transparent 100%)}
+}
+
+/* ===== AI GUIDE: 검색형 안내사 대화창 ===== */
+.guide{max-width:900px}
+.g-notice{background:#fbf7ef;border:1px solid var(--line);border-left:4px solid #9b2c22;border-radius:6px;padding:12px 16px;font-size:.92rem;color:#5a4a3a;margin:6px 0 18px;line-height:1.7}
+.g-log{display:flex;flex-direction:column;gap:14px;margin-bottom:16px}
+.g-q{align-self:flex-end;max-width:80%;background:#2b2620;color:#f6f3ec;padding:10px 16px;border-radius:16px 16px 4px 16px;font-size:1rem;scroll-margin-top:90px}
+.g-a{background:var(--card,#fffdf8);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:16px 18px;box-shadow:0 6px 18px rgba(60,40,10,.06);scroll-margin-top:90px}
+.g-a p{margin:.3em 0}
+.g-hello b{font-size:1.08rem}
+.g-head{font-weight:700;font-size:1.05rem;color:#1f1c18}
+.g-sub{color:#5a4f44;font-size:.95rem}
+.g-ex,.g-chips,.g-follow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center}
+.g-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font:inherit;font-size:.9rem;color:#3b332b;cursor:pointer}
+.g-chip:hover{border-color:#9b2c22;color:#9b2c22}
+.g-chip.on{background:#9b2c22;border-color:#9b2c22;color:#fff}
+.g-follow .muted{font-size:.85rem;margin-right:2px}
+.g-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.g-res{border-top:1px dashed var(--line);padding-top:10px}
+.g-res.exact .g-t::before{content:'제목 일치';font-size:.72rem;background:#9b2c22;color:#fff;border-radius:3px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.g-t{font-weight:700;font-size:1.02rem;color:#1f1c18;text-decoration:none}
+.g-t:hover{color:#9b2c22;text-decoration:underline}
+.g-res .meta{font-size:.82rem;color:#8a7d70;margin:2px 0 4px}
+.g-snip{font-size:.93rem;color:#3b332b;line-height:1.75;background:#faf6ee;border-radius:4px;padding:8px 12px}
+.g-snip.poem{font-family:'Gowun Batang',serif}
+.g-snip mark,.g-a mark{background:#f3dfb8;color:inherit;padding:0 1px;border-radius:2px}
+.g-more{margin-top:6px;align-self:flex-start}
+.g-card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:12px 0;background:#fff}
+.g-card h4{margin:0 0 8px}
+.g-bio p{line-height:1.8}
+.g-books{display:flex;gap:10px;flex-wrap:wrap}
+.g-book{width:110px;font-size:.82rem;color:#3b332b;text-decoration:none;line-height:1.4}
+.g-book .cv{display:block;width:110px;height:150px;background:#eee center/cover;border:1px solid var(--line);margin-bottom:4px}
+.g-card .vids{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.g-disc{font-size:.8rem;color:#8a7d70;margin-top:12px!important;border-top:1px solid var(--line);padding-top:8px}
+.g-form{position:sticky;bottom:12px;display:flex;gap:8px;background:rgba(246,243,236,.96);padding:10px;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(60,40,10,.12);z-index:5}
+.g-form input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.g-form .btn{white-space:nowrap}
+.g-load{font-size:.82rem;color:#8a7d70;margin:6px 0 30px;min-height:1em}
+@media (max-width:600px){.g-q{max-width:92%}.g-a{padding:14px}.g-book,.g-book .cv{width:90px}.g-book .cv{height:124px}}
