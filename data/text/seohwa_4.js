@@ -1,0 +1,1 @@
+(window.SEOKYA_TEXT=window.SEOKYA_TEXT||{})['seohwa_4']={"40037389728":{"text":"2007년 이상우 교수님의 퇴임사에서\n\n \n\n서- 석야, 신웅순","imgs":["https://postfiles.pstatic.net/data19/2007/5/9/33/%C0%CC%BB%F3%BF%EC%B1%B3%BC%F6%C5%F0%C0%D3%B1%E2%B3%E4-sukya0517.jpg"]}};
