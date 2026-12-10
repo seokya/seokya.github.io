@@ -27,7 +27,7 @@ function vidCard(v){
   return '';
 }
 function audioCard(v){
-  return `<div class="audio-card"><span class="tag">AI 음악</span><b>${esc(v.title)}</b>
+  return `<div class="audio-card"><span class="tag">노래</span><b>${esc(v.title)}</b>
     <p class="note" style="margin:.5em 0">${esc(v.note)} · <a href="#/work/${v.blog}">원작 글 읽기</a></p>
     <audio controls preload="none" src="${v.src}"></audio></div>`;
 }
@@ -197,7 +197,7 @@ function mediaPage(){
   const sec = (t, d, arr) => `<section class="block"><div class="sec-h"><h2>${t}</h2><span class="muted" style="font-size:.85rem">${d}</span></div><div class="vids">${arr.map(v => v.type==='audio'?audioCard(v):vidCard(v)).join('')}</div></section>`;
   $main.innerHTML = `<div class="wrap">
     <div class="page-h"><div class="crumb"><a href="#/">홈</a></div><h1>노래·영상관</h1><p>시가 노래가 되고, 시인이 직접 말하는 기록. 다른 채널의 영상은 해당 채널로 연결됩니다.</p></div>
-    ${sec('시가 노래가 되다 · 가족이 만든 노래','석야의 글을 가사로 다듬어 AI로 만든 노래 (AI 사용 표시)', g('family'))}
+    ${sec('시가 노래가 되다 · 가족이 만든 노래','석야의 글을 바탕으로 작사·작곡한 노래', g('family'))}
     ${sec('시조와 캘리 · 신웅순이 읽고 쓴 명시조','시조튜브 연재 (다른 시인의 명시조를 석야가 쓰고 읽음)', g('sijotube'))}
     ${sec('석야의 시, 노래와 낭송','가곡·낭송·방송', g('song'))}
     ${sec('방송·강연·인터뷰','', g('talk'))}
@@ -207,7 +207,7 @@ function mediaPage(){
 function morePage(){
   $main.innerHTML = `<div class="wrap"><div class="page-h"><div class="crumb"><a href="#/">홈</a></div><h1>전체 전시실</h1><p>블로그 ${IDX.length.toLocaleString()}편을 성격에 따라 나눴습니다.</p></div>
     <div class="halls" style="margin:20px 0 40px">${M.halls.map(h => `<a class="hall" href="${h.id==='books'?'#/books':'#/hall/'+h.id}"><span class="cnt">${h.count}</span><h3>${esc(h.name)}</h3><p>${esc(h.desc)}</p></a>`).join('')}
-    <a class="hall" href="#/media"><span class="cnt">${M.videos.length}</span><h3>노래·영상관</h3><p>유튜브·AI 음악</p></a></div>
+    <a class="hall" href="#/media"><span class="cnt">${M.videos.length}</span><h3>노래·영상관</h3><p>노래·낭송·방송 영상</p></a></div>
     <div class="tools"><input id="gq" type="search" placeholder="전체 글 검색 (제목·첫 구절)" aria-label="전체 검색"></div><div class="cards" id="gl"></div></div>`;
   const q = document.getElementById('gq');
   q.oninput = () => { const s = q.value.trim(); document.getElementById('gl').innerHTML = s ? IDX.filter(p => (p.t+' '+p.x).includes(s)).slice(0, 90).map(card).join('') : ''; };
