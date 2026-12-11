@@ -221,7 +221,7 @@ function guidePage(params = {}){
   const EX = ['어머니를 노래한 시조', '추사 김정희에 관한 글', '고향 서천 이야기', '석야는 어떤 분인가요?', '『시조는 역사를 말한다』는 어떤 책?', '황진이 시조 해설', '손녀 이야기', '최근에 쓴 시조', '2015년에 쓴 수필', '오늘의 시조 하나 추천해줘', '노래로 만든 작품', '소나무'];
   $main.innerHTML = `<div class="wrap guide">
     <div class="page-h"><div class="crumb"><a href="#/">홈</a></div><h1>AI 안내사</h1>
-      <p>석야가 블로그에 남긴 글 ${IDX.length.toLocaleString()}편에서 질문에 맞는 작품과 구절을 찾아 안내해 드립니다.</p></div>
+      <p>석야문학관에 있는 작품들 중 질문에 맞는 작품과 구절을 찾아 안내해 드립니다.</p></div>
     <div class="g-notice">※ AI 안내사의 답변은 한계가 있을 수 있습니다. 등록된 자료에서 찾은 글과 구절을 보여드리는 방식이라 질문을 다르게 이해할 수 있으니, 정확한 내용은 원문에서 확인해 주세요. AI 안내사는 석야 본인이 아닙니다.</div>
     <div class="g-log" id="glog">
       <div class="g-a g-hello"><b>안녕하세요, 석야문학관 안내사입니다.</b>
@@ -321,7 +321,7 @@ function route(){
   const hash = location.hash.slice(1) || '/';
   const [p, qs] = hash.split('?'); const params = Object.fromEntries(new URLSearchParams(qs || ''));
   const seg = p.split('/').filter(Boolean);
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + p));
+  document.querySelectorAll('.nav a, .ai-btn').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + p));
   document.getElementById('nav').classList.remove('open');
   if (!seg.length) home();
   else if (seg[0] === 'hall') hallPage(seg[1], params);

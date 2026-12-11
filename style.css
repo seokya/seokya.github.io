@@ -200,3 +200,12 @@ body::after{right:0;background-image:url(assets/art/art01_pine_river.jpg);backgr
 
 /* 사이트에 직접 올린 가사 영상 */
 .local-vid video{display:block;width:100%;aspect-ratio:16/9;background:#111;object-fit:cover}
+
+/* ===== AI NAV: AI 안내사 메뉴 강조 (2026-12-11) ===== */
+.nav .nav-ai{border-bottom-color:var(--seal)}
+.ai-btn{display:none}
+@media (max-width:900px){
+  .nav .nav-ai{display:none}
+  .ai-btn{display:inline-block;margin-left:auto;color:var(--seal2);font-weight:700;text-decoration:none;font-size:.95rem;padding:4px 2px;border-bottom:2px solid var(--seal);white-space:nowrap}
+  .ai-btn + .menu-btn{margin-left:4px}
+}
