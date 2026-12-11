@@ -197,3 +197,6 @@ body::after{right:0;background-image:url(assets/art/art01_pine_river.jpg);backgr
 .g-form .btn{white-space:nowrap}
 .g-load{font-size:.82rem;color:#8a7d70;margin:6px 0 30px;min-height:1em}
 @media (max-width:600px){.g-q{max-width:92%}.g-a{padding:14px}.g-book,.g-book .cv{width:90px}.g-book .cv{height:124px}}
+
+/* 사이트에 직접 올린 가사 영상 */
+.local-vid video{display:block;width:100%;aspect-ratio:16/9;background:#111;object-fit:cover}

@@ -26,6 +26,10 @@ function vidCard(v){
     <span class="vb"><h4>${esc(v.title)}</h4><span class="meta">석야 블로그 · ${fmtDate(v.date)} · ${esc(v.note)}</span></span></a>`;
   return '';
 }
+function localVidCard(v){
+  return `<div class="vid local-vid"><video controls preload="none" playsinline poster="${v.poster}" src="${v.src}"></video>
+    <span class="vb"><h4>${esc(v.title)}</h4><span class="meta">${esc(v.note)} · <a href="#/work/${v.blog}">원작 글 읽기</a></span></span></div>`;
+}
 function audioCard(v){
   return `<div class="audio-card"><span class="tag">노래</span><b>${esc(v.title)}</b>
     <p class="note" style="margin:.5em 0">${esc(v.note)} · <a href="#/work/${v.blog}">원작 글 읽기</a></p>
@@ -87,7 +91,7 @@ function home(){
       <div class="cards">${seohwa.map(card).join('')}</div></section>
 
     <section class="block"><div class="sec-h"><h2>시가 노래가 되다</h2><a href="#/media">노래·영상관</a></div>
-      <div class="vids">${fam.map(v => v.type==='audio' ? audioCard(v) : vidCard(v)).join('')}${tube.map(vidCard).join('')}</div></section>
+      <div class="vids">${fam.map(v => v.type==='audio' ? audioCard(v) : v.type==='video' ? localVidCard(v) : vidCard(v)).join('')}${tube.map(vidCard).join('')}</div></section>
 
     <section class="block"><div class="sec-h"><h2>살아가는 이야기</h2><a href="#/hall/prose">산문관 전체</a></div>
       <div class="cards">${prose.map(card).join('')}</div></section>
@@ -194,7 +198,7 @@ function booksPage(){
 
 function mediaPage(){
   const g = k => M.videos.filter(v => v.group === k);
-  const sec = (t, d, arr) => `<section class="block"><div class="sec-h"><h2>${t}</h2><span class="muted" style="font-size:.85rem">${d}</span></div><div class="vids">${arr.map(v => v.type==='audio'?audioCard(v):vidCard(v)).join('')}</div></section>`;
+  const sec = (t, d, arr) => `<section class="block"><div class="sec-h"><h2>${t}</h2><span class="muted" style="font-size:.85rem">${d}</span></div><div class="vids">${arr.map(v => v.type==='audio'?audioCard(v):v.type==='video'?localVidCard(v):vidCard(v)).join('')}</div></section>`;
   $main.innerHTML = `<div class="wrap">
     <div class="page-h"><div class="crumb"><a href="#/">홈</a></div><h1>노래·영상관</h1><p>시가 노래가 되고, 시인이 직접 말하는 기록. 다른 채널의 영상은 해당 채널로 연결됩니다.</p></div>
     ${sec('시가 노래가 되다 · 가족이 만든 노래','석야의 글을 바탕으로 작사·작곡한 노래', g('family'))}
@@ -276,7 +280,7 @@ function renderAnswer(ad, res, q, askQ){
       <p class="note">출처: ${esc(a.bio_source?.title || '')}${a.bio_source?.blog ? ` · <a href="#/work/${a.bio_source.blog}">블로그 게시글</a>` : ''}</p>
       <p><a class="btn ghost" href="#/author">작가 소개 페이지</a> <a class="btn ghost" href="#/hall/about">석야를 말하다</a></p></div>`; }
     if (c.type === 'books') return `<div class="g-card"><h4>관련 책</h4><div class="g-books">${c.items.map(b => `<a class="g-book" href="#/work/${b.id}">${b.i ? `<span class="cv" style="background-image:url('${img(b.i)}')"></span>` : ''}<span>${esc(b.t)}</span></a>`).join('')}</div>${c.all ? '<p><a href="#/books">저서관 전체 보기</a></p>' : ''}</div>`;
-    if (c.type === 'videos') return `<div class="g-card"><h4>노래·영상</h4><div class="vids">${c.items.map(v => v.type === 'audio' ? audioCard(v) : vidCard(v)).join('')}</div><p><a href="#/media">노래·영상관 전체 보기</a></p></div>`;
+    if (c.type === 'videos') return `<div class="g-card"><h4>노래·영상</h4><div class="vids">${c.items.map(v => v.type === 'audio' ? audioCard(v) : v.type === 'video' ? localVidCard(v) : vidCard(v)).join('')}</div><p><a href="#/media">노래·영상관 전체 보기</a></p></div>`;
     return '';
   }).join('');
   function list(){
