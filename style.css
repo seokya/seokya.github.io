@@ -208,4 +208,7 @@ body::after{right:0;background-image:url(assets/art/art01_pine_river.jpg);backgr
   .nav .nav-ai{display:none}
   .ai-btn{display:inline-block;margin-left:auto;color:var(--seal2);font-weight:700;text-decoration:none;font-size:.95rem;padding:4px 2px;border-bottom:2px solid var(--seal);white-space:nowrap}
   .ai-btn + .menu-btn{margin-left:4px}
+  .top-in{gap:10px}
+  .brand-t b,.menu-btn{white-space:nowrap}
+  .brand{min-width:0}
 }
